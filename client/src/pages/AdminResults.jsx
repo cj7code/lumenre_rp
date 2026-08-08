@@ -20,6 +20,10 @@ import { useEffect,useState,useContext } from "react";
 import API from "../api/axios";
 import { AdminAuthContext } from "../context/AdminAuthContext";
 
+import {
+  getResultDownloadName
+} from "../utils/resultDownload";
+
 
 const AdminResults = () => {
 
@@ -32,6 +36,7 @@ const AdminResults = () => {
 
   const [selectedPdf,setSelectedPdf] = useState("");
   const [selectedStudent,setSelectedStudent] = useState("");
+  const [selectedResult,setSelectedResult] = useState(null);
 
 
 
@@ -383,6 +388,8 @@ const AdminResults = () => {
                             result.student?.fullName
                           );
 
+                          setSelectedResult(result);
+
                         }}
 
                       >
@@ -596,6 +603,7 @@ const AdminResults = () => {
 
                     setSelectedPdf("");
                     setSelectedStudent("");
+                    setSelectedResult(null);
 
                   }}
 
@@ -626,19 +634,83 @@ const AdminResults = () => {
               <div className="flex-1">
 
 
-                <iframe
+                <div className="
+                  flex
+                  min-h-0
+                  flex-1
+                  flex-col
+                  gap-3
+                ">
 
-                  title="Result Preview"
+                  {/* PDF Viewer */}
 
-                  src={selectedPdf}
+                  <iframe
 
-                  className="
-                    h-full
-                    w-full
-                    border-0
-                  "
+                    title="Result Preview"
 
-                />
+                    src={selectedPdf}
+
+                    className="
+                      min-h-0
+                      flex-1
+                      w-full
+                      border-0
+                    "
+
+                  />
+
+
+                  {/* Download Button */}
+
+                  <a
+
+                    href={selectedPdf.replace(
+                      "/image/upload/",
+                      "/image/upload/fl_attachment/"
+                    )}
+
+                    download={getResultDownloadName({
+
+                      studentName:
+                        selectedResult?.student?.fullName,
+
+                      academicYear:
+                        selectedResult?.academicYear,
+
+                      year:
+                        selectedResult?.year,
+
+                      semester:
+                        selectedResult?.semester
+
+                    })}
+
+                    target="_blank"
+
+                    rel="noopener noreferrer"
+
+                    className="
+                      block
+                      w-full
+                      rounded-lg
+                      bg-green-600
+                      px-4
+                      py-3
+                      text-center
+                      text-sm
+                      font-semibold
+                      text-white
+                      transition
+                      hover:bg-green-700
+                    "
+
+                  >
+
+                    Download PDF
+
+                  </a>
+
+                </div>
 
 
               </div>

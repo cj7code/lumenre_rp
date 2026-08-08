@@ -3,32 +3,71 @@
  * File: pages/UploadResultSlip.jsx
  * ----------------------------------------------------------
  * Allows an administrator to upload PDF result slips.
+ *
+ * Features:
+ * - Select student
+ * - Select academic year
+ * - Select year of study
+ * - Select semester
+ * - Upload PDF result slip
+ * - Display real-time upload progress
+ * - Prevent duplicate submission while uploading
+ * - Display upload success/error messages
  * ==========================================================
  */
 
-import { useEffect,useState,useContext } from "react";
+import {
+  useEffect,
+  useState,
+  useContext
+} from "react";
 
 import API from "../api/axios";
-import { AdminAuthContext } from "../context/AdminAuthContext";
+
+import {
+  AdminAuthContext
+} from "../context/AdminAuthContext";
 
 
 const UploadResultSlip = () => {
 
-  const { adminToken } = useContext(AdminAuthContext);
+  const { adminToken } =
+    useContext(AdminAuthContext);
 
-  const [students,setStudents] = useState([]);
-  const [message,setMessage] = useState("");
-  const [file,setFile] = useState(null);
+
+  // ========================================================
+  // State
+  // ========================================================
+
+  const [students,setStudents] =
+    useState([]);
+
+  const [message,setMessage] =
+    useState("");
+
+  const [file,setFile] =
+    useState(null);
+
+  const [uploading,setUploading] =
+    useState(false);
+
+  const [uploadProgress,setUploadProgress] =
+    useState(0);
 
 
   const [formData,setFormData] = useState({
+
     student:"",
     academicYear:"2026",
     year:"1",
     semester:"1"
+
   });
 
 
+  // ========================================================
+  // Fetch Students
+  // ========================================================
 
   useEffect(()=>{
 
@@ -37,12 +76,16 @@ const UploadResultSlip = () => {
       try{
 
         const response = await API.get(
+
           "/students/admin/all",
+
           {
             headers:{
-              Authorization:`Bearer ${adminToken}`
+              Authorization:
+              `Bearer ${adminToken}`
             }
           }
+
         );
 
 
@@ -53,7 +96,10 @@ const UploadResultSlip = () => {
 
       }catch(error){
 
-        console.error(error);
+        console.error(
+          "Loading students failed:",
+          error
+        );
 
       }
 
@@ -65,25 +111,121 @@ const UploadResultSlip = () => {
   },[adminToken]);
 
 
-
+  // ========================================================
+  // Handle Form Changes
+  // ========================================================
 
   const handleChange = (e)=>{
 
     setFormData({
+
       ...formData,
-      [e.target.name]:e.target.value
+
+      [e.target.name]:
+      e.target.value
+
     });
 
   };
 
 
+  // ========================================================
+  // Handle File Selection
+  // ========================================================
+
+  const handleFileChange = (e)=>{
+
+    const selectedFile =
+      e.target.files?.[0];
+
+
+    if(!selectedFile){
+
+      setFile(null);
+
+      return;
+
+    }
+
+
+    // Check file type
+
+    if(
+      selectedFile.type !==
+      "application/pdf"
+    ){
+
+      setMessage(
+        "Please select a PDF file."
+      );
+
+      setFile(null);
+
+      return;
+
+    }
+
+
+    // Check file size
+    // Maximum: 10 MB
+
+    const maxSize =
+      10 * 1024 * 1024;
+
+
+    if(selectedFile.size > maxSize){
+
+      setMessage(
+        "PDF file must not exceed 10 MB."
+      );
+
+      setFile(null);
+
+      return;
+
+    }
+
+
+    setMessage("");
+
+    setFile(selectedFile);
+
+  };
+
+
+  // ========================================================
+  // Upload Result Slip
+  // ========================================================
 
   const handleSubmit = async(e)=>{
 
     e.preventDefault();
 
 
-    const uploadData = new FormData();
+    // Prevent duplicate uploads
+
+    if(uploading){
+
+      return;
+
+    }
+
+
+    // Make sure a file exists
+
+    if(!file){
+
+      setMessage(
+        "Please select a PDF result slip."
+      );
+
+      return;
+
+    }
+
+
+    const uploadData =
+      new FormData();
 
 
     uploadData.append(
@@ -91,20 +233,24 @@ const UploadResultSlip = () => {
       formData.student
     );
 
+
     uploadData.append(
       "academicYear",
       formData.academicYear
     );
+
 
     uploadData.append(
       "year",
       formData.year
     );
 
+
     uploadData.append(
       "semester",
       formData.semester
     );
+
 
     uploadData.append(
       "file",
@@ -112,67 +258,178 @@ const UploadResultSlip = () => {
     );
 
 
-
     try{
 
+      // Start uploading
 
-      const response = await API.post(
+      setUploading(true);
 
-        "/result-slips/upload",
+      setUploadProgress(0);
 
-        uploadData,
+      setMessage("");
 
-        {
-          headers:{
-            Authorization:`Bearer ${adminToken}`
+
+      const response =
+        await API.post(
+
+          "/result-slips/upload",
+
+          uploadData,
+
+          {
+
+            headers:{
+              Authorization:
+              `Bearer ${adminToken}`
+            },
+
+
+            // ==================================================
+            // Upload Progress
+            // ==================================================
+
+            onUploadProgress:(progressEvent)=>{
+
+              if(!progressEvent.total){
+
+                return;
+
+              }
+
+
+              const percentCompleted =
+                Math.round(
+
+                  (
+                    progressEvent.loaded /
+                    progressEvent.total
+                  ) * 100
+
+                );
+
+
+              setUploadProgress(
+                percentCompleted
+              );
+
+            }
+
           }
-        }
 
-      );
+        );
+
+
+      // Upload completed
+
+      setUploadProgress(100);
 
 
       setMessage(
-        response.data.message
+        response.data.message ||
+        "Result slip uploaded successfully."
       );
+
+
+      // Clear selected file
+
+      setFile(null);
+
+
+      // Reset file input
+
+      const fileInput =
+        document.getElementById(
+          "resultSlipFile"
+        );
+
+
+      if(fileInput){
+
+        fileInput.value = "";
+
+      }
 
 
     }catch(error){
 
-
-      setMessage(
-        error.response?.data?.message ||
-        "Upload failed."
+      console.error(
+        "Result slip upload failed:",
+        error
       );
 
+
+      setUploadProgress(0);
+
+
+      setMessage(
+
+        error.response?.data?.message ||
+
+        "Upload failed. Please try again."
+
+      );
+
+
+    }finally{
+
+      setUploading(false);
 
     }
 
   };
 
 
-
+  // ========================================================
+  // Render
+  // ========================================================
 
   return (
 
-    <div className="max-w-3xl space-y-6">
+    <div className="
+      max-w-3xl
+      space-y-6
+    ">
 
+
+      {/* ==================================================
+          Page Header
+      =================================================== */}
 
       <div>
 
-        <h2 className="text-3xl font-bold text-slate-800">
+        <h2 className="
+          text-3xl
+          font-bold
+          text-slate-800
+        ">
+
           Upload Result Slip
+
         </h2>
 
-        <p className="text-slate-500">
+
+        <p className="
+          text-slate-500
+        ">
+
           Upload individual student PDF result slips.
+
         </p>
 
       </div>
 
 
 
+      {/* ==================================================
+          Upload Form
+      =================================================== */}
 
-      <div className="rounded-xl bg-white p-6 shadow">
+      <div className="
+        rounded-xl
+        bg-white
+        p-6
+        shadow
+      ">
 
 
         <form
@@ -181,17 +438,30 @@ const UploadResultSlip = () => {
         >
 
 
+          {/* Student */}
 
           <div>
 
-            <label className="mb-1 block text-sm font-medium">
+            <label className="
+              mb-1
+              block
+              text-sm
+              font-medium
+            ">
+
               Student
+
             </label>
 
 
             <select
 
-              className="w-full rounded-lg border p-3"
+              className="
+                w-full
+                rounded-lg
+                border
+                p-3
+              "
 
               name="student"
 
@@ -200,6 +470,8 @@ const UploadResultSlip = () => {
               onChange={handleChange}
 
               required
+
+              disabled={uploading}
 
             >
 
@@ -216,7 +488,9 @@ const UploadResultSlip = () => {
                     value={student._id}
                   >
 
-                    {student.fullName} ({student.studentId})
+                    {student.fullName}
+                    {" "}
+                    ({student.studentId})
 
                   </option>
 
@@ -226,23 +500,34 @@ const UploadResultSlip = () => {
 
             </select>
 
-
           </div>
 
 
 
-
+          {/* Academic Year */}
 
           <div>
 
-            <label className="mb-1 block text-sm font-medium">
+            <label className="
+              mb-1
+              block
+              text-sm
+              font-medium
+            ">
+
               Academic Year
+
             </label>
 
 
             <input
 
-              className="w-full rounded-lg border p-3"
+              className="
+                w-full
+                rounded-lg
+                border
+                p-3
+              "
 
               name="academicYear"
 
@@ -250,30 +535,46 @@ const UploadResultSlip = () => {
 
               onChange={handleChange}
 
+              disabled={uploading}
+
             />
 
           </div>
 
 
 
-
+          {/* Year */}
 
           <div>
 
-            <label className="mb-1 block text-sm font-medium">
+            <label className="
+              mb-1
+              block
+              text-sm
+              font-medium
+            ">
+
               Year
+
             </label>
 
 
             <select
 
-              className="w-full rounded-lg border p-3"
+              className="
+                w-full
+                rounded-lg
+                border
+                p-3
+              "
 
               name="year"
 
               value={formData.year}
 
               onChange={handleChange}
+
+              disabled={uploading}
 
             >
 
@@ -289,32 +590,44 @@ const UploadResultSlip = () => {
                 Year 3
               </option>
 
-
             </select>
-
 
           </div>
 
 
 
-
+          {/* Semester */}
 
           <div>
 
-            <label className="mb-1 block text-sm font-medium">
+            <label className="
+              mb-1
+              block
+              text-sm
+              font-medium
+            ">
+
               Semester
+
             </label>
 
 
             <select
 
-              className="w-full rounded-lg border p-3"
+              className="
+                w-full
+                rounded-lg
+                border
+                p-3
+              "
 
               name="semester"
 
               value={formData.semester}
 
               onChange={handleChange}
+
+              disabled={uploading}
 
             >
 
@@ -326,71 +639,233 @@ const UploadResultSlip = () => {
                 Semester 2
               </option>
 
-
             </select>
-
 
           </div>
 
 
 
-
+          {/* PDF File */}
 
           <div>
 
-            <label className="mb-1 block text-sm font-medium">
+            <label className="
+              mb-1
+              block
+              text-sm
+              font-medium
+            ">
+
               PDF Result Slip
+
             </label>
 
 
             <input
 
+              id="resultSlipFile"
+
               type="file"
 
-              accept=".pdf"
+              accept=".pdf,application/pdf"
 
-              className="w-full rounded-lg border p-3"
+              className="
+                w-full
+                rounded-lg
+                border
+                p-3
+              "
 
-              onChange={(e)=>setFile(e.target.files[0])}
+              onChange={handleFileChange}
+
+              disabled={uploading}
 
               required
 
             />
 
 
+            <p className="
+              mt-1
+              text-xs
+              text-slate-500
+            ">
+
+              PDF only. Maximum file size: 10 MB.
+
+            </p>
+
+
+            {
+              file && (
+
+                <p className="
+                  mt-2
+                  text-sm
+                  text-slate-600
+                ">
+
+                  Selected:
+                  {" "}
+                  <span className="font-medium">
+
+                    {file.name}
+
+                  </span>
+
+                </p>
+
+              )
+            }
+
           </div>
 
 
 
+          {/* ==================================================
+              Upload Progress
+          =================================================== */}
 
+          {
+            uploading && (
+
+              <div className="
+                rounded-lg
+                bg-slate-50
+                p-4
+              ">
+
+
+                <div className="
+                  mb-2
+                  flex
+                  items-center
+                  justify-between
+                ">
+
+                  <span className="
+                    text-sm
+                    font-medium
+                    text-slate-700
+                  ">
+
+                    Uploading PDF...
+
+                  </span>
+
+
+                  <span className="
+                    text-sm
+                    font-semibold
+                    text-blue-700
+                  ">
+
+                    {uploadProgress}%
+
+                  </span>
+
+                </div>
+
+
+                <div className="
+                  h-3
+                  w-full
+                  overflow-hidden
+                  rounded-full
+                  bg-slate-200
+                ">
+
+                  <div
+
+                    className="
+                      h-full
+                      rounded-full
+                      bg-blue-600
+                      transition-all
+                      duration-300
+                    "
+
+                    style={{
+                      width:
+                      `${uploadProgress}%`
+                    }}
+
+                  />
+
+                </div>
+
+
+                <p className="
+                  mt-2
+                  text-xs
+                  text-slate-500
+                ">
+
+                  Please do not close or refresh this page.
+
+                </p>
+
+              </div>
+
+            )
+          }
+
+
+
+          {/* ==================================================
+              Submit Button
+          =================================================== */}
 
           <button
 
             type="submit"
 
-            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700"
+            disabled={uploading}
+
+            className={`
+              w-full
+              rounded-lg
+              py-3
+              font-semibold
+              text-white
+              transition
+              ${
+                uploading
+                ? "cursor-not-allowed bg-slate-400"
+                : "bg-blue-600 hover:bg-blue-700"
+              }
+            `}
 
           >
 
-            Upload Result Slip
+            {
+              uploading
+              ? `Uploading... ${uploadProgress}%`
+              : "Upload Result Slip"
+            }
 
           </button>
 
 
-
         </form>
-
 
       </div>
 
 
 
-
+      {/* ==================================================
+          Message
+      =================================================== */}
 
       {
         message && (
 
-          <div className="rounded-lg bg-blue-100 p-4 text-blue-700">
+          <div className="
+            rounded-lg
+            bg-blue-100
+            p-4
+            text-blue-700
+          ">
 
             {message}
 
@@ -398,7 +873,6 @@ const UploadResultSlip = () => {
 
         )
       }
-
 
 
     </div>

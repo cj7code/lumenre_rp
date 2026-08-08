@@ -37,6 +37,10 @@ import {
   StudentAuthContext
 } from "../context/StudentAuthContext";
 
+import {
+  getResultDownloadName
+} from "../utils/resultDownload";
+
 
 
 const StudentDashboard = () => {
@@ -706,20 +710,23 @@ const StudentDashboard = () => {
 
 
               <div className="
+                flex
                 h-[90vh]
                 w-full
                 max-w-5xl
+                flex-col
                 rounded-xl
                 bg-white
                 p-4
               ">
 
 
-                <div className="
-                  mb-3
-                  flex
-                  justify-between
-                ">
+             <div className="
+                mb-3
+                flex
+                shrink-0
+                justify-between
+              ">
 
 
                   <h3 className="font-semibold">
@@ -752,22 +759,83 @@ const StudentDashboard = () => {
                 </div>
 
 
+                <div className="
+                  flex
+                  flex-1
+                  flex-col
+                  gap-3
+                ">
+
+                  {/* PDF Viewer */}
+
+                  <iframe
+
+                    title="Result Slip"
+
+                    src={selectedResult.downloadUrl}
+
+                    className="
+                      min-h-0
+                      flex-1
+                      w-full
+                      rounded-lg
+                      border
+                    "
+
+                  />
 
 
-                <iframe
+                  {/* Download Button */}
 
-                  title="Result Slip"
+                  <a
 
-                  src={selectedResult.downloadUrl}
+                    href={selectedResult.downloadUrl.replace(
+                      "/image/upload/",
+                      "/image/upload/fl_attachment/"
+                    )}
 
-                  className="
-                    h-[80vh]
-                    w-full
-                    rounded-lg
-                    border
-                  "
+                    download={getResultDownloadName({
 
-                />
+                      studentName:
+                        student?.fullName,
+
+                      academicYear:
+                        selectedResult.academicYear,
+
+                      year:
+                        selectedResult.year,
+
+                      semester:
+                        selectedResult.semester
+
+                    })}
+
+                    target="_blank"
+
+                    rel="noopener noreferrer"
+
+                    className="
+                      block
+                      w-full
+                      rounded-lg
+                      bg-green-600
+                      px-4
+                      py-3
+                      text-center
+                      text-sm
+                      font-semibold
+                      text-white
+                      transition
+                      hover:bg-green-700
+                    "
+
+                  >
+
+                    Download PDF
+
+                  </a>
+
+                </div>
 
 
               </div>
