@@ -35,7 +35,7 @@ const storage = new CloudinaryStorage({
 
     folder: "lumenre/result-slips",
 
-    resource_type: "raw",
+    resource_type: "image",
 
     allowed_formats: ["pdf"]
 
