@@ -21,8 +21,15 @@
 import {
   useEffect,
   useState,
-  useContext
+  useContext,
+  useRef
 } from "react";
+
+import {
+  Document,
+  Page,
+  pdfjs
+} from "react-pdf";
 
 import {
   useNavigate
@@ -42,6 +49,13 @@ import {
   getCloudinaryDownloadUrl
 } from "../utils/resultDownload";
 
+
+
+pdfjs.GlobalWorkerOptions.workerSrc =
+  new URL(
+    "pdfjs-dist/build/pdf.worker.min.mjs",
+    import.meta.url
+  ).toString();
 
 
 const StudentDashboard = () => {
@@ -96,6 +110,59 @@ const StudentDashboard = () => {
     pdfOpen,
     setPdfOpen
   ] = useState(false);
+
+  const pdfViewerRef = useRef(null);
+
+  const [
+    pdfViewerSize,
+    setPdfViewerSize
+  ] = useState({
+    width: 0,
+    height: 0
+  });
+
+
+  useEffect(() => {
+
+    if (!pdfOpen) {
+      return;
+    }
+
+    const viewer =
+      pdfViewerRef.current;
+
+    if (!viewer) {
+      return;
+    }
+
+    const updateSize = () => {
+
+      setPdfViewerSize({
+
+        width:
+          viewer.clientWidth,
+
+        height:
+          viewer.clientHeight
+
+      });
+
+    };
+
+    updateSize();
+
+    const observer =
+      new ResizeObserver(updateSize);
+
+    observer.observe(viewer);
+
+    return () => {
+
+      observer.disconnect();
+
+    };
+
+  }, [pdfOpen]);
 
 
 
@@ -776,27 +843,92 @@ const StudentDashboard = () => {
                     PDF Viewer
                 =================================================== */}
 
-                <div className="
-                  min-h-0
-                  flex-1
-                  overflow-hidden
-                ">
+                <div
+                  ref={pdfViewerRef}
+                  className="
+                    min-h-0
+                    flex-1
+                    overflow-hidden
+                    rounded-lg
+                    border
+                  "
+                >
 
+                  <div className="
+                    flex
+                    h-full
+                    w-full
+                    items-center
+                    justify-center
+                    overflow-hidden
+                  ">
 
-                  <iframe
+                    {
+                      pdfViewerSize.width > 0 &&
+                      pdfViewerSize.height > 0 && (
 
-                    title="Result Slip"
+                        <Document
 
-                    src={`${selectedResult.downloadUrl}#view=Fit`}
+                          file={
+                            selectedResult.downloadUrl
+                          }
 
-                    className="
-                      h-full
-                      w-full
-                      rounded-lg
-                      border
-                    "
+                          loading={
 
-                  />
+                            <p className="
+                              text-sm
+                              text-slate-500
+                            ">
+
+                              Loading PDF...
+
+                            </p>
+
+                          }
+
+                          error={
+
+                            <p className="
+                              px-4
+                              text-center
+                              text-sm
+                              text-red-600
+                            ">
+
+                              Unable to display this PDF.
+
+                            </p>
+
+                          }
+
+                        >
+
+                          <Page
+
+                            pageNumber={1}
+
+                            width={Math.min(
+
+                              pdfViewerSize.width - 16,
+
+                              (
+                                pdfViewerSize.height - 16
+                              ) * (595 / 842)
+
+                            )}
+
+                            renderTextLayer={false}
+
+                            renderAnnotationLayer={false}
+
+                          />
+
+                        </Document>
+
+                      )
+                    }
+
+                  </div>
 
 
                 </div>

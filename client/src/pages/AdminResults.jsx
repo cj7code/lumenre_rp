@@ -15,7 +15,19 @@
  * ==========================================================
  */
 
-import { useEffect,useState,useContext } from "react";
+import { useEffect,useState,useContext,useRef } from "react";
+
+import {
+  Document,
+  Page,
+  pdfjs
+} from "react-pdf";
+
+pdfjs.GlobalWorkerOptions.workerSrc =
+  new URL(
+    "pdfjs-dist/build/pdf.worker.min.mjs",
+    import.meta.url
+  ).toString();
 
 import API from "../api/axios";
 import { AdminAuthContext } from "../context/AdminAuthContext";
@@ -38,6 +50,58 @@ const AdminResults = () => {
   const [selectedPdf,setSelectedPdf] = useState("");
   const [selectedStudent,setSelectedStudent] = useState("");
   const [selectedResult,setSelectedResult] = useState(null);
+
+  const pdfViewerRef = useRef(null);
+
+  const [
+    pdfViewerSize,
+    setPdfViewerSize
+  ] = useState({
+    width: 0,
+    height: 0
+  });
+
+  useEffect(() => {
+
+    if (!selectedPdf) {
+      return;
+    }
+
+    const viewer =
+      pdfViewerRef.current;
+
+    if (!viewer) {
+      return;
+    }
+
+    const updateSize = () => {
+
+      setPdfViewerSize({
+
+        width:
+          viewer.clientWidth,
+
+        height:
+          viewer.clientHeight
+
+      });
+
+    };
+
+    updateSize();
+
+    const observer =
+      new ResizeObserver(updateSize);
+
+    observer.observe(viewer);
+
+    return () => {
+
+      observer.disconnect();
+
+    };
+
+  }, [selectedPdf]);
 
 
 
@@ -640,30 +704,92 @@ const AdminResults = () => {
                   PDF Viewer
               =================================================== */}
 
-              <div className="
-                min-h-0
-                flex-1
-              ">
+              <div
+                ref={pdfViewerRef}
+                className="
+                  min-h-0
+                  flex-1
+                  overflow-hidden
+                  rounded-lg
+                  border
+                "
+              >
 
+                <div className="
+                  flex
+                  h-full
+                  w-full
+                  items-center
+                  justify-center
+                  overflow-hidden
+                ">
 
-                <iframe
+                  {
+                    pdfViewerSize.width > 0 &&
+                    pdfViewerSize.height > 0 && (
 
-                  title="Result Preview"
+                      <Document
 
-                  src={selectedPdf}
+                        file={selectedPdf}
 
-                  className="
-                    h-full
-                    w-full
-                    rounded-lg
-                    border-0
-                  "
+                        loading={
 
-                />
+                          <p className="
+                            text-sm
+                            text-slate-500
+                          ">
 
+                            Loading PDF...
+
+                          </p>
+
+                        }
+
+                        error={
+
+                          <p className="
+                            px-4
+                            text-center
+                            text-sm
+                            text-red-600
+                          ">
+
+                            Unable to display this PDF.
+
+                          </p>
+
+                        }
+
+                      >
+
+                        <Page
+
+                          pageNumber={1}
+
+                          width={Math.min(
+
+                            pdfViewerSize.width - 16,
+
+                            (
+                              pdfViewerSize.height - 16
+                            ) * (595 / 842)
+
+                          )}
+
+                          renderTextLayer={false}
+
+                          renderAnnotationLayer={false}
+
+                        />
+
+                      </Document>
+
+                    )
+                  }
+
+                </div>
 
               </div>
-
 
 
               {/* ==================================================
@@ -680,7 +806,27 @@ const AdminResults = () => {
 
                 <a
 
-                  href={selectedPdf}
+                  href={getCloudinaryDownloadUrl(
+
+                    selectedPdf,
+
+                    getResultDownloadName({
+
+                      studentName:
+                        selectedResult?.student?.fullName,
+
+                      academicYear:
+                        selectedResult?.academicYear,
+
+                      year:
+                        selectedResult?.year,
+
+                      semester:
+                        selectedResult?.semester
+
+                    })
+
+                  )}
 
                   target="_blank"
 
