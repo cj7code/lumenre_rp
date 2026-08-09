@@ -8,15 +8,7 @@
 
 
 /**
- * Generate a clean student name.
- *
- * Example:
- *
- * "Mary Phiri"
- *
- * becomes:
- *
- * "Mary-Phiri"
+ * Clean student name for use in a filename.
  */
 export const cleanStudentName = (name) => {
 
@@ -25,7 +17,7 @@ export const cleanStudentName = (name) => {
       ?.trim()
       .replace(/\s+/g, "-")
       .replace(/[^a-zA-Z0-9-]/g, "")
-      ||
+    ||
     "Student"
   );
 
@@ -34,10 +26,6 @@ export const cleanStudentName = (name) => {
 
 /**
  * Generate result slip filename.
- *
- * Example:
- *
- * Mary-Phiri-2026-Year-1-Semester-1-Result.pdf
  */
 export const getResultDownloadName = ({
   studentName,
@@ -49,12 +37,42 @@ export const getResultDownloadName = ({
   const cleanName =
     cleanStudentName(studentName);
 
+
   return (
     `${cleanName}-` +
     `${academicYear}-` +
     `Year-${year}-` +
     `Semester-${semester}-` +
     `Result.pdf`
+  );
+
+};
+
+
+/**
+ * Create Cloudinary download URL
+ * with the desired filename.
+ */
+export const getCloudinaryDownloadUrl = (
+  url,
+  filename
+) => {
+
+  if(!url){
+
+    return "";
+
+  }
+
+
+  return url.replace(
+
+    "/image/upload/",
+
+    `/image/upload/fl_attachment:${encodeURIComponent(
+      filename.replace(".pdf", "")
+    )}/`
+
   );
 
 };

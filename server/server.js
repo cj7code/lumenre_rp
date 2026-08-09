@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * File: server.js
+ * server.js
  * ----------------------------------------------------------
  * Main entry point of Lumenre Results Portal backend.
  *
@@ -27,6 +27,19 @@ const path = require("path");
 
 
 // ==========================================================
+// Load Environment Variables
+//
+// IMPORTANT:
+// This MUST happen before importing application files
+// that depend on environment variables.
+//
+// Cloudinary, MongoDB, JWT and other configuration files
+// read process.env when they are imported.
+// ==========================================================
+
+dotenv.config();
+
+// ==========================================================
 // Import Application Files
 // ==========================================================
 
@@ -46,13 +59,6 @@ const paymentRoutes = require("./routes/paymentRoutes");
 
 const notFound = require("./middleware/notFound");
 const errorHandler = require("./middleware/errorHandler");
-
-
-// ==========================================================
-// Load Environment Variables
-// ==========================================================
-
-dotenv.config();
 
 
 // ==========================================================

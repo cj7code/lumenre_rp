@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * File: pages/AdminResults.jsx
+ * pages/AdminResults.jsx
  * ----------------------------------------------------------
  * Lumenre Results Portal
  *
@@ -21,7 +21,8 @@ import API from "../api/axios";
 import { AdminAuthContext } from "../context/AdminAuthContext";
 
 import {
-  getResultDownloadName
+  getResultDownloadName,
+  getCloudinaryDownloadUrl
 } from "../utils/resultDownload";
 
 
@@ -520,14 +521,9 @@ const AdminResults = () => {
 
 
 
-      {/* PDF Preview */}
-
-
       {/* ======================================================
           PDF PREVIEW MODAL
-          Opens above the page instead of below the table
       ====================================================== */}
-
 
       {
         selectedPdf && (
@@ -540,33 +536,42 @@ const AdminResults = () => {
             items-center
             justify-center
             bg-black/60
-            p-4
+            p-2
+            sm:p-4
           ">
 
 
             <div className="
               flex
-              h-[90vh]
+              h-[95vh]
               w-full
               max-w-5xl
               flex-col
               overflow-hidden
               rounded-2xl
               bg-white
+              p-3
               shadow-2xl
+              sm:h-[90vh]
+              sm:p-4
             ">
 
 
-              {/* Modal Header */}
+              {/* ==================================================
+                  Modal Header
+              =================================================== */}
 
               <div className="
+                mb-2
                 flex
+                shrink-0
                 items-center
                 justify-between
                 border-b
                 bg-slate-50
-                px-6
-                py-4
+                px-3
+                py-3
+                sm:px-6
               ">
 
 
@@ -602,7 +607,9 @@ const AdminResults = () => {
                   onClick={()=>{
 
                     setSelectedPdf("");
+
                     setSelectedStudent("");
+
                     setSelectedResult(null);
 
                   }}
@@ -610,7 +617,7 @@ const AdminResults = () => {
                   className="
                     rounded-lg
                     bg-red-600
-                    px-4
+                    px-3
                     py-2
                     text-sm
                     font-semibold
@@ -629,88 +636,74 @@ const AdminResults = () => {
 
 
 
-              {/* PDF Viewer */}
+              {/* ==================================================
+                  PDF Viewer
+              =================================================== */}
 
-              <div className="flex-1">
-
-
-                <div className="
-                  flex
-                  min-h-0
-                  flex-1
-                  flex-col
-                  gap-3
-                ">
-
-                  {/* PDF Viewer */}
-
-                  <iframe
-
-                    title="Result Preview"
-
-                    src={selectedPdf}
-
-                    className="
-                      min-h-0
-                      flex-1
-                      w-full
-                      border-0
-                    "
-
-                  />
+              <div className="
+                min-h-0
+                flex-1
+              ">
 
 
-                  {/* Download Button */}
+                <iframe
 
-                  <a
+                  title="Result Preview"
 
-                    href={selectedPdf.replace(
-                      "/image/upload/",
-                      "/image/upload/fl_attachment/"
-                    )}
+                  src={selectedPdf}
 
-                    download={getResultDownloadName({
+                  className="
+                    h-full
+                    w-full
+                    rounded-lg
+                    border-0
+                  "
 
-                      studentName:
-                        selectedResult?.student?.fullName,
+                />
 
-                      academicYear:
-                        selectedResult?.academicYear,
 
-                      year:
-                        selectedResult?.year,
+              </div>
 
-                      semester:
-                        selectedResult?.semester
 
-                    })}
 
-                    target="_blank"
+              {/* ==================================================
+                  Download Button
+              =================================================== */}
 
-                    rel="noopener noreferrer"
+              <div className="
+                flex
+                shrink-0
+                justify-center
+                pt-3
+              ">
 
-                    className="
-                      block
-                      w-full
-                      rounded-lg
-                      bg-green-600
-                      px-4
-                      py-3
-                      text-center
-                      text-sm
-                      font-semibold
-                      text-white
-                      transition
-                      hover:bg-green-700
-                    "
 
-                  >
+                <a
 
-                    Download PDF
+                  href={selectedPdf}
 
-                  </a>
+                  target="_blank"
 
-                </div>
+                  rel="noopener noreferrer"
+
+                  className="
+                    rounded-lg
+                    bg-green-600
+                    px-5
+                    py-2
+                    text-sm
+                    font-semibold
+                    text-white
+                    shadow
+                    transition
+                    hover:bg-green-700
+                  "
+
+                >
+
+                  Download PDF
+
+                </a>
 
 
               </div>
@@ -718,13 +711,10 @@ const AdminResults = () => {
 
             </div>
 
-
           </div>
 
         )
-
       }
-
 
 
     </div>

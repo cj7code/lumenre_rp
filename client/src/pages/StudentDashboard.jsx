@@ -38,7 +38,8 @@ import {
 } from "../context/StudentAuthContext";
 
 import {
-  getResultDownloadName
+  getResultDownloadName,
+  getCloudinaryDownloadUrl
 } from "../utils/resultDownload";
 
 
@@ -692,10 +693,8 @@ const StudentDashboard = () => {
             PDF Modal Viewer
         =================================================== */}
 
-
         {
           pdfOpen && (
-
 
             <div className="
               fixed
@@ -705,31 +704,43 @@ const StudentDashboard = () => {
               items-center
               justify-center
               bg-black/60
-              p-4
+              p-2
+              sm:p-4
             ">
 
 
               <div className="
                 flex
-                h-[90vh]
+                h-[96vh]
                 w-full
                 max-w-5xl
                 flex-col
+                overflow-hidden
                 rounded-xl
                 bg-white
-                p-4
+                p-3
+                sm:h-[92vh]
+                sm:p-4
               ">
 
 
-             <div className="
-                mb-3
-                flex
-                shrink-0
-                justify-between
-              ">
+                {/* ==================================================
+                    Modal Header
+                =================================================== */}
+
+                <div className="
+                  mb-2
+                  flex
+                  shrink-0
+                  items-center
+                  justify-between
+                ">
 
 
-                  <h3 className="font-semibold">
+                  <h3 className="
+                    font-semibold
+                    text-slate-800
+                  ">
 
                     Result Slip Preview
 
@@ -747,6 +758,7 @@ const StudentDashboard = () => {
                       py-1
                       text-sm
                       text-white
+                      hover:bg-red-700
                     "
 
                   >
@@ -759,24 +771,26 @@ const StudentDashboard = () => {
                 </div>
 
 
+
+                {/* ==================================================
+                    PDF Viewer
+                =================================================== */}
+
                 <div className="
-                  flex
+                  min-h-0
                   flex-1
-                  flex-col
-                  gap-3
+                  overflow-hidden
                 ">
 
-                  {/* PDF Viewer */}
 
                   <iframe
 
                     title="Result Slip"
 
-                    src={selectedResult.downloadUrl}
+                    src={`${selectedResult.downloadUrl}#view=Fit`}
 
                     className="
-                      min-h-0
-                      flex-1
+                      h-full
                       w-full
                       rounded-lg
                       border
@@ -785,46 +799,59 @@ const StudentDashboard = () => {
                   />
 
 
-                  {/* Download Button */}
+                </div>
+
+
+
+                {/* ==================================================
+                    Download Button
+                =================================================== */}
+
+                <div className="
+                  flex
+                  shrink-0
+                  justify-center
+                  pt-3
+                ">
+
 
                   <a
 
-                    href={selectedResult.downloadUrl.replace(
-                      "/image/upload/",
-                      "/image/upload/fl_attachment/"
+                    href={getCloudinaryDownloadUrl(
+
+                      selectedResult.downloadUrl,
+
+                      getResultDownloadName({
+
+                        studentName:
+                          student?.fullName,
+
+                        academicYear:
+                          selectedResult.academicYear,
+
+                        year:
+                          selectedResult.year,
+
+                        semester:
+                          selectedResult.semester
+
+                      })
+
                     )}
-
-                    download={getResultDownloadName({
-
-                      studentName:
-                        student?.fullName,
-
-                      academicYear:
-                        selectedResult.academicYear,
-
-                      year:
-                        selectedResult.year,
-
-                      semester:
-                        selectedResult.semester
-
-                    })}
 
                     target="_blank"
 
                     rel="noopener noreferrer"
 
                     className="
-                      block
-                      w-full
                       rounded-lg
                       bg-green-600
-                      px-4
-                      py-3
-                      text-center
+                      px-5
+                      py-2
                       text-sm
                       font-semibold
                       text-white
+                      shadow
                       transition
                       hover:bg-green-700
                     "
@@ -835,17 +862,15 @@ const StudentDashboard = () => {
 
                   </a>
 
+
                 </div>
 
 
               </div>
 
-
             </div>
 
-
           )
-
         }
 
 
