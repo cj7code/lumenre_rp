@@ -276,6 +276,16 @@ const toggleStudentStatus = asyncHandler(async (req, res) => {
 
   }
 
+  // Do not allow deleted students to be activated
+  if (student.isDeleted) {
+
+    return res.status(400).json({
+      success: false,
+      message: "Deleted students cannot be activated."
+    });
+
+  }
+
   student.isActive = !student.isActive;
 
   await student.save();
@@ -284,7 +294,8 @@ const toggleStudentStatus = asyncHandler(async (req, res) => {
 
     success: true,
 
-    message: "Student status updated successfully.",
+    message:
+      "Student status updated successfully.",
 
     data: student
 
@@ -306,40 +317,57 @@ const bulkUpdateStatus = asyncHandler(async (req, res) => {
     status
   } = req.body;
 
-
-  if (!studentIds || !Array.isArray(studentIds)) {
+  if (
+    !studentIds ||
+    !Array.isArray(studentIds) ||
+    studentIds.length === 0
+  ) {
 
     return res.status(400).json({
 
-      success:false,
+      success: false,
 
-      message:"Student IDs are required."
+      message: "Student IDs are required."
 
     });
 
   }
 
+  if (typeof status !== "boolean") {
+
+    return res.status(400).json({
+
+      success: false,
+
+      message: "Status must be true or false."
+
+    });
+
+  }
 
   await Student.updateMany(
 
     {
-      _id:{
-        $in:studentIds
-      }
+      _id: {
+        $in: studentIds
+      },
+
+      // Never change the status of deleted students
+      isDeleted: false
     },
 
     {
-      isActive:status
+      isActive: status
     }
 
   );
 
-
   res.status(200).json({
 
-    success:true,
+    success: true,
 
-    message:"Student status updated successfully."
+    message:
+      "Student status updated successfully."
 
   });
 
@@ -354,54 +382,51 @@ const bulkUpdateStatus = asyncHandler(async (req, res) => {
  * ==========================================================
  */
 
-const bulkDeleteStudents = asyncHandler(async (req,res)=>{
-
+const bulkDeleteStudents = asyncHandler(async (req, res) => {
 
   const {
     studentIds
   } = req.body;
 
-
-  if (!studentIds || !Array.isArray(studentIds)) {
+  if (
+    !studentIds ||
+    !Array.isArray(studentIds) ||
+    studentIds.length === 0
+  ) {
 
     return res.status(400).json({
 
-      success:false,
+      success: false,
 
-      message:"Student IDs are required."
+      message: "Student IDs are required."
 
     });
 
   }
 
-
   await Student.updateMany(
-    {
 
-      _id:{
-        $in:studentIds
+    {
+      _id: {
+        $in: studentIds
       }
     },
 
     {
+      isDeleted: true,
 
-      isDeleted:true,
-
-      isActive:false
-
+      isActive: false
     }
 
   );
 
-
   res.status(200).json({
 
-    success:true,
+    success: true,
 
-    message:"Students deleted successfully."
+    message: "Students deleted successfully."
 
   });
-
 
 });
 

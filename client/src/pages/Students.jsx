@@ -186,6 +186,159 @@ const Students = () => {
 
   };
 
+
+  // Delete a student
+  const deleteStudent = async (id) => {
+
+    if (
+      !window.confirm(
+        "Are you sure you want to delete this student?"
+      )
+    ) {
+
+      return;
+
+    }
+
+    try {
+
+      await API.delete(
+
+        `/students/${id}`,
+
+        {
+          headers: {
+            Authorization:
+              `Bearer ${adminToken}`
+          }
+        }
+
+      );
+
+      setSelectedStudents(prev =>
+        prev.filter(
+          studentId => studentId !== id
+        )
+      );
+
+      await loadStudents();
+
+    }
+    catch (error) {
+
+      console.error(
+        "Delete student failed:",
+        error
+      );
+
+      window.alert(
+        error.response?.data?.message ||
+        "Failed to delete student."
+      );
+
+    }
+
+  };
+
+  // Bulk actions: activate, deactivate, delete
+  const bulkAction = async (action) => {
+
+    if (selectedStudents.length === 0) {
+
+      window.alert(
+        "Please select at least one student."
+      );
+
+      return;
+
+    }
+
+    let confirmed = true;
+
+    if (action === "delete") {
+
+      confirmed = window.confirm(
+        `Are you sure you want to delete ${selectedStudents.length} selected student(s)?`
+      );
+
+    }
+
+    if (!confirmed) {
+
+      return;
+
+    }
+
+    try {
+
+      if (
+        action === "activate" ||
+        action === "deactivate"
+      ) {
+
+        await API.patch(
+
+          "/students/bulk/status",
+
+          {
+            studentIds: selectedStudents,
+            status: action === "activate"
+          },
+
+          {
+            headers: {
+              Authorization:
+                `Bearer ${adminToken}`
+            }
+          }
+
+        );
+
+      }
+
+      else if (action === "delete") {
+
+        await API.delete(
+
+          "/students/bulk/delete",
+
+          {
+            headers: {
+              Authorization:
+                `Bearer ${adminToken}`
+            },
+
+            data: {
+              studentIds: selectedStudents
+            }
+
+          }
+
+        );
+
+      }
+
+      setSelectedStudents([]);
+
+      await loadStudents();
+
+    }
+    catch (error) {
+
+      console.error(
+        "Bulk student action failed:",
+        error
+      );
+
+      window.alert(
+        error.response?.data?.message ||
+        "Bulk action failed."
+      );
+
+    }
+
+  };
+
   // Start editing a student
   const startEdit=(student)=>{
 
