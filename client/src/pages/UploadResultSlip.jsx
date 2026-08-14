@@ -80,6 +80,10 @@ const UploadResultSlip = () => {
           "/students/admin/all",
 
           {
+            params:{
+              limit: 1000,
+            },
+          
             headers:{
               Authorization:
               `Bearer ${adminToken}`
