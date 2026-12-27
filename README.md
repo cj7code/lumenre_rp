@@ -124,8 +124,6 @@ The application has been designed with a clean institutional interface suitable 
 
 # Screenshots
 
-Replace these placeholder images with your own screenshots.
-
 ## Home Page
 
 ![Home Page](screenshots/home.png)
