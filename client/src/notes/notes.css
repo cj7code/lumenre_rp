@@ -1,0 +1,28 @@
+/* Notes: justified reading text, bold kept, tables. Loaded by Markdown.jsx */
+/* Justified reading text on tablets and larger; left-aligned on phones where
+   narrow lines would otherwise get wide gaps */
+@media (min-width: 640px) {
+  .quiz-app .note-prose p,
+  .quiz-app .note-prose li,
+  .quiz-app .note-prose blockquote {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+}
+.quiz-app .note-prose h2,
+.quiz-app .note-prose h3,
+.quiz-app .note-prose h4 { text-align: left; }
+
+.quiz-app .note-prose strong { font-weight: 700; color: rgb(var(--ink)); }
+.quiz-app .note-prose ul ul { list-style: circle; margin-top: .3rem; }
+.quiz-app .note-prose ol ul, .quiz-app .note-prose ul ol { margin-top: .3rem; }
+.quiz-app .note-prose li > ul, .quiz-app .note-prose li > ol { margin-top: .35rem; }
+
+.quiz-app .note-table-wrap { overflow-x: auto; border: 1px solid rgb(var(--line)); border-radius: .9rem; }
+.quiz-app .note-prose table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.quiz-app .note-prose th,
+.quiz-app .note-prose td { padding: .6rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgb(var(--line)); }
+.quiz-app .note-prose thead th { background: rgb(var(--sunk)); font-weight: 700; color: rgb(var(--ink)); }
+.quiz-app .note-prose tbody tr:last-child td { border-bottom: 0; }

@@ -15,13 +15,16 @@ import "./index.css";                     // Tailwind
 
 import { StudentAuthProvider } from "./context/StudentAuthContext";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
+import { ThemeProvider } from "./learn/context/ThemeContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <StudentAuthProvider>
-      <AdminAuthProvider>
-        <App />
-      </AdminAuthProvider>
-    </StudentAuthProvider>
+    <ThemeProvider>
+      <StudentAuthProvider>
+        <AdminAuthProvider>
+          <App />
+        </AdminAuthProvider>
+      </StudentAuthProvider>
+    </ThemeProvider>
   </StrictMode>
 );

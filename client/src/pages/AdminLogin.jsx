@@ -31,6 +31,7 @@ import {
 } from "../context/AdminAuthContext";
 
 import PortalLayout from "../components/PortalLayout";
+import Logo from "../learn/components/Logo";
 
 
 const AdminLogin = () => {
@@ -124,7 +125,7 @@ const AdminLogin = () => {
 
   return (
 
-    <div className="min-h-screen flex bg-gradient-to-br from-slate-900 to-blue-950 px-6 py-10">
+    <PortalLayout>
 
       <div className="flex flex-1 items-center justify-center">
 
@@ -134,8 +135,8 @@ const AdminLogin = () => {
 
           <div className="mb-8 text-center">
 
-            <div className="mb-3 text-5xl">
-              🔐
+            <div className="mb-5 flex justify-center">
+              <Logo size={44} />
             </div>
 
             <h1 className="text-3xl font-bold text-slate-800
@@ -260,7 +261,7 @@ const AdminLogin = () => {
 
       </div>
 
-    </div>
+    </PortalLayout>
 
 
   );

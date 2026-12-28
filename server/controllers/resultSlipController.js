@@ -327,7 +327,8 @@ asyncHandler(async(req,res)=>{
     slip.createdAt,
 
     // Cloudinary URL for PDF download
-    downloadUrl: slip.pdfUrl
+    // Only expose the PDF link once the admin has released it
+    downloadUrl: slip.released ? slip.pdfUrl : null
 
 
   }));

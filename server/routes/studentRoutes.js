@@ -9,6 +9,8 @@
 const express = require("express");
 const router = express.Router();
 
+const { promoteStudents } = require("../controllers/studentPromotionController");
+
 const {
   createStudent,
   getStudents,
@@ -51,10 +53,18 @@ router.delete("/:id", protect, authorize("admin"), deleteStudent);
 // ==========================================================
 
 // Student list
-router.get("/", getStudents);
+router.get("/", protect, authorize("admin"), getStudents);
 
 // Get one student
-router.get("/:id", getStudent);
+router.get("/:id", protect, authorize("admin"), getStudent);
+
+// Move a class to another term (deferred students are simply left out)
+router.post(
+  "/promote",
+  protect,
+  authorize("admin"),
+  promoteStudents
+);
 
 // Bulk activate/deactivate students
 router.patch(

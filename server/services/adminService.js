@@ -14,8 +14,14 @@ const generateToken = require("../utils/generateToken");
 
 const registerAdmin = async (adminData) => {
 
+  const email = String(adminData.email || "").trim().toLowerCase();
+
+  if (!email || !adminData.password) {
+    throw new AppError("Email and password are required", 400);
+  }
+
   const existingAdmin = await Admin.findOne({
-    email: adminData.email
+    email
   });
 
   if (existingAdmin) {
@@ -32,7 +38,7 @@ const registerAdmin = async (adminData) => {
 
   const admin = await Admin.create({
     fullName: adminData.fullName,
-    email: adminData.email,
+    email,
     password: hashedPassword,
     role: "admin"
   });
@@ -44,7 +50,7 @@ const registerAdmin = async (adminData) => {
 const loginAdmin = async (email, password) => {
 
   const admin = await Admin.findOne({
-    email
+    email: String(email || "").trim().toLowerCase()
   });
 
   if (!admin) {
@@ -55,7 +61,7 @@ const loginAdmin = async (email, password) => {
   }
 
   const isMatch = await bcrypt.compare(
-    password,
+    String(password || ""),
     admin.password
   );
 

@@ -38,8 +38,6 @@ const importStudents = asyncHandler(async (req, res) => {
     workbook.Sheets[sheetName]
   );
 
-  console.log("Excel rows:");
-  console.table(rows);
 
   let imported = 0;
   let duplicates = 0;
@@ -63,6 +61,12 @@ const importStudents = asyncHandler(async (req, res) => {
         row.fullName ??
         row["Full Name"]
       )?.toString().trim();
+
+    const batch =
+      (
+        row.batch ??
+        row.Batch
+      )?.toString().trim() || "";
 
     const year = Number(
       row.year ?? row["Year"]
@@ -156,6 +160,7 @@ const importStudents = asyncHandler(async (req, res) => {
       fullName,
       year,
       semester,
+      batch,
       isActive: true
 
     });
@@ -210,6 +215,7 @@ const exportStudents = asyncHandler(async (req, res) => {
     "Full Name": student.fullName,
     "Year": student.year,
     "Semester": student.semester,
+    "Batch": student.batch || "",
     "Status": student.isActive
       ? "Active"
       : "Inactive"

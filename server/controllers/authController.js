@@ -132,10 +132,39 @@ asyncHandler(async(req,res)=>{
 
 
 
+// ==========================================================
+// Current session
+//
+// GET /api/auth/me
+// Lets the client refresh the logged-in student/admin.
+// ==========================================================
+
+const me =
+asyncHandler(async(req,res)=>{
+
+  const key =
+  req.user.role === "admin" ? "admin" : "student";
+
+  res.status(200).json({
+
+    success:true,
+
+    data:{
+      [key]:req.user
+    }
+
+  });
+
+});
+
+
+
 module.exports = {
 
   studentLogin,
 
-  adminLogin
+  adminLogin,
+
+  me
 
 };
