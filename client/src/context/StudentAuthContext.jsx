@@ -10,11 +10,17 @@ import { createContext, useState } from "react";
 
 export const StudentAuthContext = createContext();
 
+const readStudent = () => {
+  try {
+    return JSON.parse(localStorage.getItem("student")) || null;
+  } catch {
+    return null;
+  }
+};
+
 export const StudentAuthProvider = ({ children }) => {
 
-  const [student, setStudent] = useState(
-    JSON.parse(localStorage.getItem("student")) || null
-  );
+  const [student, setStudent] = useState(readStudent);
 
   const [studentToken, setStudentToken] = useState(
     localStorage.getItem("studentToken") || null
@@ -37,6 +43,24 @@ export const StudentAuthProvider = ({ children }) => {
 
   };
 
+  // Refresh the stored student (points, streak, ...) without logging in again
+  const updateStudent = (fresh) => {
+
+    setStudent((current) => {
+
+      const merged = { ...(current || {}), ...fresh };
+
+      localStorage.setItem(
+        "student",
+        JSON.stringify(merged)
+      );
+
+      return merged;
+
+    });
+
+  };
+
   const logoutStudent = () => {
 
     setStudent(null);
@@ -54,6 +78,7 @@ export const StudentAuthProvider = ({ children }) => {
         student,
         studentToken,
         loginStudent,
+        updateStudent,
         logoutStudent
       }}
     >

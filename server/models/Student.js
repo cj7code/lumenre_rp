@@ -62,13 +62,35 @@ const studentSchema = new mongoose.Schema(
     isDeleted: {
       type: Boolean,
       default: false
-    }
+    },
+
+    // ------------------------------------------------------
+    // Quiz platform fields (all optional, safe defaults, so
+    // existing student records keep working unchanged)
+    // ------------------------------------------------------
+
+    // Cohort label used to restrict quizzes, e.g. "2026-Cohort-A"
+    batch: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    // Gamification
+    points: { type: Number, default: 0 },
+    badges: [{ type: String }],
+    currentStreak: { type: Number, default: 0 },
+    longestStreak: { type: Number, default: 0 },
+    lastActivityDate: { type: String }, // YYYY-MM-DD
   },
   {
     // Automatically create createdAt and updatedAt
     timestamps: true,
   }
 );
+
+// Lets shared auth code treat students and admins uniformly
+studentSchema.virtual("role").get(() => "student");
 
 // Export the model
 module.exports = mongoose.model("Student", studentSchema);

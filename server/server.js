@@ -8,7 +8,7 @@
  * - Load environment variables
  * - Connect to MongoDB
  * - Configure Express middleware
- * - Register API routes
+ * - Register API routes (results portal + quiz platform)
  * - Serve uploaded PDF files
  * - Handle application errors
  * - Start server
@@ -51,10 +51,11 @@ const studentActivityRoutes = require("./routes/studentActivityRoutes");
 const resultSlipRoutes = require("./routes/resultSlipRoutes");
 const auditRoutes = require("./routes/auditRoutes");
 const authRoutes = require("./routes/authRoutes");
-const testRoutes = require("./routes/testRoutes");
 const resultRoutes = require("./routes/resultRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
+const quizRoutes = require("./routes/quiz");
+const noteRoutes = require("./routes/noteRoutes");
 
 
 const notFound = require("./middleware/notFound");
@@ -98,12 +99,21 @@ app.set(
 // ==========================================================
 
 
+// Built-in origins (unchanged) + anything listed in the
+// CLIENT_URL / ALLOWED_ORIGINS environment variables
+// (comma separated), e.g. a new Vercel domain.
 const allowedOrigins = [
 
   "http://localhost:5173",
 
   "https://lumenre-rp.vercel.app",
 
+  ...(
+    `${process.env.CLIENT_URL || ""},${process.env.ALLOWED_ORIGINS || ""}`
+  )
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean)
 
 ];
 
@@ -188,8 +198,14 @@ app.use(
 // ==========================================================
 
 app.use(
-  express.json()
+  express.json({ limit: "2mb" })
 );
+
+// Express 5 leaves req.body undefined when a request has no body
+app.use((req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
 
 
 app.use(
@@ -282,12 +298,6 @@ app.use(
 
 
 app.use(
-  "/api/test",
-  testRoutes
-);
-
-
-app.use(
   "/api/results",
   resultRoutes
 );
@@ -296,6 +306,26 @@ app.use(
 app.use(
   "/api/admin",
   adminRoutes
+);
+
+
+// Quiz platform (courses, quizzes, attempts, analytics, ...)
+app.use(
+  "/api/quiz",
+  quizRoutes
+);
+
+
+// Notes (admin writes / uploads, students read)
+app.use(
+  "/api/notes",
+  noteRoutes
+);
+
+
+app.get(
+  "/api/health",
+  (req,res)=>res.json({ status:"ok" })
 );
 
 

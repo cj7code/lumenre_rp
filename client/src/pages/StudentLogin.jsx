@@ -19,11 +19,13 @@ import {
 } from "react";
 
 import {
-  useNavigate
+  useNavigate,
+  useLocation
 } from "react-router-dom";
 
 
 import PortalLayout from "../components/PortalLayout";
+import Logo from "../learn/components/Logo";
 
 import API from "../api/axios";
 
@@ -49,6 +51,8 @@ const StudentLogin = () => {
 
 
   const navigate = useNavigate();
+
+  const location = useLocation();
 
 
   const {
@@ -113,8 +117,10 @@ const StudentLogin = () => {
       );
 
 
+      // Same destination as before, unless the student was sent
+      // here from a quiz page and should go back to it
       navigate(
-        "/student/dashboard"
+        location.state?.from || "/student"
       );
 
 
@@ -168,13 +174,8 @@ const StudentLogin = () => {
           ">
 
 
-            <div className="
-              mb-3
-              text-5xl
-            ">
-
-              🎓
-
+            <div className="mb-5 flex justify-center">
+              <Logo size={20} />
             </div>
 
 
@@ -194,7 +195,7 @@ const StudentLogin = () => {
               text-slate-500
             ">
 
-              Sign in to access your examination results.
+              Sign in to access your results, quizzes and notes.
 
             </p>
 

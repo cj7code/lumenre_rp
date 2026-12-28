@@ -6,7 +6,7 @@
  * ==========================================================
  */
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import API from "../api/axios";
 import { AdminAuthContext } from "../context/AdminAuthContext";
 
@@ -25,6 +25,10 @@ const Students = () => {
 
   const [editingStudent,setEditingStudent] = useState(null);
 
+  // References used to bring the Add/Edit form into view when editing.
+  const studentFormRef = useRef(null);
+  const fullNameInputRef = useRef(null);
+
   const [search,setSearch] = useState("");
   const [yearFilter,setYearFilter] = useState("");
   const [semesterFilter,setSemesterFilter] = useState("");
@@ -39,7 +43,8 @@ const Students = () => {
     fullName:"",
     studentId:"",
     year:"1",
-    semester:"1"
+    semester:"1",
+    batch:""
   });
 
 
@@ -57,6 +62,22 @@ const Students = () => {
     semesterFilter,
     statusFilter
   ]);
+
+
+  // When a student is selected for editing, bring the form into view.
+  useEffect(() => {
+
+    if (!editingStudent) return;
+
+    studentFormRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    // Focus the first field without causing a second scroll.
+    fullNameInputRef.current?.focus({ preventScroll: true });
+
+  }, [editingStudent]);
 
 
   // Load students from the server
@@ -139,7 +160,8 @@ const Students = () => {
         fullName:"",
         studentId:"",
         year:"1",
-        semester:"1"
+        semester:"1",
+    batch:""
       });
 
 
@@ -349,7 +371,8 @@ const Students = () => {
       fullName:student.fullName,
       studentId:student.studentId,
       year:student.year,
-      semester:student.semester
+      semester:student.semester,
+      batch:student.batch || ""
 
     });
 
@@ -385,7 +408,8 @@ const Students = () => {
         fullName:"",
         studentId:"",
         year:"1",
-        semester:"1"
+        semester:"1",
+    batch:""
       });
 
 
@@ -678,7 +702,7 @@ const Students = () => {
       {/* Add / Edit Student */}
 
 
-      <div className="rounded-xl bg-white shadow mb-6">
+      <div ref={studentFormRef} className="rounded-xl bg-white shadow mb-6 scroll-mt-6">
 
 
         <div className="border-b px-6 py-4">
@@ -712,6 +736,8 @@ const Students = () => {
             <div className="md:col-span-3">
 
               <input
+
+                ref={fullNameInputRef}
 
                 className="w-full rounded-lg border px-4 py-2"
 
@@ -813,11 +839,31 @@ const Students = () => {
 
             </div>
 
+            <div className="md:col-span-2">
+
+              <input
+
+                className="w-full rounded-lg border px-4 py-2"
+
+                name="batch"
+
+                placeholder="Batch / cohort (optional, e.g. 2026-A)"
+
+                value={formData.batch || ""}
+
+                onChange={handleChange}
+
+              />
+
+            </div>
+
 
 
             <div className="md:col-span-2">
 
               <button
+
+                type="submit"
 
                 className="w-full rounded-lg bg-blue-600 py-2 text-white hover:bg-blue-700"
 
@@ -851,7 +897,8 @@ const Students = () => {
                         fullName:"",
                         studentId:"",
                         year:"1",
-                        semester:"1"
+                        semester:"1",
+    batch:""
                       });
 
                     }}
@@ -1257,6 +1304,11 @@ const Students = () => {
 
 
               <th className="px-4 py-3">
+                Batch
+              </th>
+
+
+              <th className="px-4 py-3">
                 Status
               </th>
 
@@ -1331,6 +1383,13 @@ const Students = () => {
                   </td>
 
 
+                  <td className="px-4 py-3">
+
+                    {student.batch || "-"}
+
+                  </td>
+
+
 
                   <td className="px-4 py-3">
 
@@ -1385,6 +1444,8 @@ const Students = () => {
 
 
                       <button
+
+                        type="button"
 
                         className="rounded-lg bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700"
 

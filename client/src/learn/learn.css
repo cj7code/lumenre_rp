@@ -1,0 +1,478 @@
+/**
+ * ==========================================================
+ * learn/learn.css
+ * ----------------------------------------------------------
+ * Styles for the quiz platform (student quizzes + admin quiz
+ * tools), ported from the standalone NurseQuiz app to Tailwind 4.
+ *
+ * Imported from src/index.css. Everything is scoped to the
+ * ".quiz-app" wrapper (see components/QuizScope.jsx) so the
+ * original results-portal screens are not affected.
+ * ==========================================================
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens as Tailwind utilities (bg-canvas, text-ink, shadow-card, ...).
+   "inline" makes utilities read the CSS variables where they are used, so the
+   light / dark values defined on .quiz-app apply. */
+@theme inline {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: rgb(var(--canvas));
+  --color-surface: rgb(var(--surface));
+  --color-raised: rgb(var(--raised));
+  --color-sunk: rgb(var(--sunk));
+  --color-line: rgb(var(--line));
+  --color-ink: rgb(var(--ink));
+  --color-muted: rgb(var(--muted));
+  --color-faint: rgb(var(--faint));
+  --color-accent: rgb(var(--accent));
+  --color-sand: rgb(var(--sand));
+  --color-band: rgb(var(--band));
+  --color-pop: rgb(var(--pop));
+  --color-brand: rgb(var(--brand));
+  --color-brand-soft: rgb(var(--brand-soft));
+  --color-brand-strong: rgb(var(--brand-strong));
+  --color-brand-fg: rgb(var(--brand-fg));
+  --color-warm: rgb(var(--warm));
+  --color-warm-soft: rgb(var(--warm-soft));
+  --color-good: rgb(var(--good));
+  --color-good-soft: rgb(var(--good-soft));
+  --color-bad: rgb(var(--bad));
+  --color-bad-soft: rgb(var(--bad-soft));
+  --color-info: rgb(var(--info));
+  --color-info-soft: rgb(var(--info-soft));
+  --color-gold: rgb(var(--gold));
+  --color-gold-soft: rgb(var(--gold-soft));
+  --color-violet: rgb(var(--violet));
+  --color-violet-soft: rgb(var(--violet-soft));
+
+  --shadow-card: var(--sh-card);
+  --shadow-lift: var(--sh-lift);
+  --shadow-pop: var(--sh-pop);
+
+  --ease-smooth: cubic-bezier(.22, 1, .36, 1);
+
+  --animate-fade-up: fade-up .45s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-fade-in: fade-in .3s ease-out both;
+  --animate-enter: enter .35s ease-out both;
+  --animate-pop: pop .22s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-flame: flame 1.8s ease-in-out infinite;
+  --animate-sheet-up: sheet-up .28s cubic-bezier(.22, 1, .36, 1) both;
+
+  @keyframes fade-up { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+  @keyframes fade-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes enter { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes pop { 0% { transform: scale(.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes flame { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.12) rotate(2deg); } }
+  @keyframes sheet-up { 0% { transform: translateY(24px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+}
+
+/* ------------------------------------------------------------------
+   Design tokens. Defined on the quiz wrapper (not :root) so they never
+   touch the results portal pages.
+   ------------------------------------------------------------------ */
+.quiz-app {
+  --canvas: 237 240 246;
+  --surface: 245 247 251;
+  --raised: 251 252 254;
+  --sunk: 226 231 240;
+  --line: 211 218 230;
+  --ink: 17 24 41;
+  --muted: 75 89 113;
+  --faint: 116 129 152;
+
+  --brand: 0 86 210;            /* Coursera-style blue */
+  --brand-soft: 219 231 250;
+  --brand-strong: 0 62 160;
+  --brand-fg: 255 255 255;
+  --accent: 20 184 166;         /* teal: nursing / success glow */
+  --sand: 243 239 231;          /* warm section background (LinkedIn Learning style) */
+  --band: 12 27 56;             /* deep navy band (Udacity / Codefinity / Alison style) */
+  --pop: 255 196 61;            /* sunny highlight for stars, sparks */
+
+  --warm: 194 84 10;       --warm-soft: 251 232 208;
+  --good: 22 128 74;       --good-soft: 214 238 224;
+  --bad: 205 55 55;        --bad-soft: 250 224 224;
+  --info: 37 99 195;       --info-soft: 218 230 249;
+  --gold: 161 112 5;       --gold-soft: 247 236 196;
+  --violet: 109 74 210;    --violet-soft: 232 225 249;
+
+  --sh-card: 0 1px 2px rgb(17 24 41 / .05), 0 1px 1px rgb(17 24 41 / .03);
+  --sh-lift: 0 10px 28px -10px rgb(17 24 41 / .2), 0 2px 6px rgb(17 24 41 / .06);
+  --sh-pop: 0 22px 56px -14px rgb(17 24 41 / .32), 0 4px 12px rgb(17 24 41 / .08);
+  --hero-from: 0 74 190;
+  --hero-via: 38 66 190;
+  --hero-to: 74 52 170;
+  --scrim: 15 22 38;
+}
+
+.quiz-app.dark {
+  --canvas: 10 14 22;
+  --surface: 14 19 29;
+  --raised: 20 27 40;
+  --sunk: 8 11 18;
+  --line: 35 45 62;
+  --ink: 232 237 245;
+  --muted: 154 167 186;
+  --faint: 108 122 144;
+
+  --brand: 96 165 250;
+  --brand-soft: 20 38 74;
+  --brand-strong: 147 197 253;
+  --brand-fg: 6 20 44;
+  --accent: 45 212 191;
+  --sand: 15 21 31;
+  --band: 8 14 28;
+  --pop: 250 204 21;
+
+  --warm: 251 146 60;      --warm-soft: 56 34 15;
+  --good: 74 222 128;      --good-soft: 16 50 33;
+  --bad: 248 113 113;      --bad-soft: 60 24 26;
+  --info: 125 170 250;     --info-soft: 22 36 66;
+  --gold: 250 204 21;      --gold-soft: 55 44 10;
+  --violet: 177 150 255;   --violet-soft: 38 28 72;
+
+  --sh-card: 0 0 0 1px rgb(255 255 255 / .02);
+  --sh-lift: 0 12px 30px -10px rgb(0 0 0 / .7);
+  --sh-pop: 0 26px 64px -14px rgb(0 0 0 / .85);
+  --hero-from: 18 52 130;
+  --hero-via: 30 40 120;
+  --hero-to: 44 30 98;
+  --scrim: 0 0 0;
+}
+
+
+@layer base {
+  html:has(.quiz-app) { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+
+  .quiz-app {
+    color-scheme: light;
+    background-color: rgb(var(--canvas));
+    color: rgb(var(--ink));
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-tap-highlight-color: transparent;
+  }
+  .quiz-app.dark { color-scheme: dark; }
+
+  .quiz-app { min-height: 100vh; }
+
+  .quiz-app, .quiz-app * { border-color: rgb(var(--line)); }
+  .quiz-app ::selection { background: rgb(var(--brand) / .28); }
+
+  .quiz-app ::-webkit-scrollbar { width: 10px; height: 10px; }
+  .quiz-app ::-webkit-scrollbar-track { background: transparent; }
+  .quiz-app ::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+  .quiz-app ::-webkit-scrollbar-thumb:hover { background: rgb(var(--faint) / .6); background-clip: content-box; }
+
+  .quiz-app :focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 8px; }
+  .quiz-app select { color-scheme: inherit; }
+}
+
+@layer components {
+  /* ---------- layout ---------- */
+  .page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-enter; }
+  .page-narrow { @apply mx-auto w-full max-w-3xl px-4 sm:px-6 py-6 sm:py-8 animate-enter; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-faint; }
+
+  /* ---------- surfaces ---------- */
+  .card { @apply bg-raised border border-line rounded-2xl shadow-card; }
+  .card-hover { @apply transition-[transform,box-shadow,border-color] duration-300 ease-smooth hover:-translate-y-0.5 hover:shadow-lift hover:border-brand/40; }
+  .well { @apply bg-sunk/60 border border-line rounded-xl; }
+  .divide-line > :not([hidden]) ~ :not([hidden]) { @apply border-t border-line; }
+
+  /* ---------- form controls ---------- */
+  .field-label { @apply block text-xs font-semibold text-muted mb-1.5; }
+  .input {
+    @apply w-full bg-surface border border-line rounded-xl px-3.5 py-2.5 text-sm text-ink
+           placeholder:text-faint transition
+           hover:border-faint/50
+           focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/15;
+  }
+  textarea.input { @apply leading-relaxed resize-y; }
+  select.input { @apply pr-9 appearance-none bg-no-repeat; background-position: right .75rem center; background-size: 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8894' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+
+  /* ---------- buttons ---------- */
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ease-smooth select-none
+                disabled:opacity-50 disabled:cursor-not-allowed active:scale-[.98]; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ease-smooth select-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-[.98] bg-brand text-brand-fg shadow-card hover:brightness-110; }
+  .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ease-smooth select-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-[.98] bg-raised text-ink border border-line hover:bg-sunk; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ease-smooth select-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-[.98] text-muted hover:text-ink hover:bg-sunk; }
+  .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ease-smooth select-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-[.98] bg-bad-soft text-bad hover:brightness-95; }
+  .btn-sm { @apply px-3 py-1.5 text-[13px] rounded-lg; }
+  .btn-lg { @apply px-6 py-3.5 text-base rounded-2xl; }
+
+  /* ---------- chips ---------- */
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap; }
+  .chip-brand { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-brand-soft text-brand-strong; }
+  .chip-warm { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-warm-soft text-warm; }
+  .chip-good { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-good-soft text-good; }
+  .chip-bad { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-bad-soft text-bad; }
+  .chip-info { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-info-soft text-info; }
+  .chip-gold { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-gold-soft text-gold; }
+  .chip-violet { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-violet-soft text-violet; }
+  .chip-mute { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-sunk text-muted; }
+
+  /* ---------- table ---------- */
+  .th { @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-faint bg-sunk/50; }
+  .td { @apply px-4 py-3.5 text-sm; }
+
+  /* ---------- loading ---------- */
+  .skeleton { @apply relative overflow-hidden rounded-2xl bg-sunk; }
+  .skeleton::after {
+    content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(var(--line) / .7), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+
+  /* ---------- brand surfaces ---------- */
+  .hero {
+    @apply relative overflow-hidden rounded-3xl text-white;
+    background: linear-gradient(125deg, rgb(var(--hero-from)), rgb(var(--hero-via)) 55%, rgb(var(--hero-to)));
+    box-shadow: var(--sh-lift);
+    isolation: isolate;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(55% 75% at 100% 0%, rgb(var(--accent) / .38), transparent 62%),
+      radial-gradient(50% 70% at 0% 100%, rgb(255 255 255 / .10), transparent 60%),
+      radial-gradient(40% 50% at 70% 110%, rgb(0 0 0 / .25), transparent 70%);
+  }
+  .hero::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: .5;
+    background-image: radial-gradient(rgb(255 255 255 / .16) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(115deg, transparent 20%, #000 100%);
+    -webkit-mask-image: linear-gradient(115deg, transparent 20%, #000 100%);
+  }
+  .glass { background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(8px); }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+
+/* ------------------------------------------------------------------
+   Theme switching.
+   1. Browsers with the View Transitions API: the new theme fades in over
+      the old one (see ThemeContext). Transitions are paused meanwhile so the
+      page is captured cleanly.
+   2. Everything else: one uniform colour fade across the whole page.
+   ------------------------------------------------------------------ */
+@keyframes theme-reveal { from { opacity: 0; } to { opacity: 1; } }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; z-index: 1; }
+::view-transition-new(root) { animation: theme-reveal .45s cubic-bezier(.4, 0, .2, 1) both; mix-blend-mode: normal; z-index: 2; }
+
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+
+html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color .4s ease, border-color .4s ease, color .4s ease,
+              fill .4s ease, stroke .4s ease, box-shadow .4s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .disclosure { transition: none !important; }
+  .quiz-app, .quiz-app *, .quiz-app *::before, .quiz-app *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+@keyframes confetti {
+  0% { transform: translate3d(0,-10vh,0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx,0),105vh,0) rotate(720deg); opacity: .9; }
+}
+
+/* ------------------------------------------------------------------
+   Motion system (shared by landing, dashboard and course pages)
+   ------------------------------------------------------------------ */
+
+/* Collapsible region (named .disclosure because Tailwind reserves .collapse for visibility:collapse): animates real height via grid rows, so it is silky at any content size. */
+.disclosure { display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows .42s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
+.disclosure.open { grid-template-rows: 1fr; opacity: 1; }
+.disclosure > .disclosure-inner { min-height: 0; overflow: hidden; }
+
+/* Scroll reveal (landing page) */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Staggered children on first paint */
+.stagger > * { animation: fade-up .55s cubic-bezier(.22,1,.36,1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; }
+.stagger > *:nth-child(n+7) { animation-delay: 340ms; }
+
+@keyframes fade-up { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
+@keyframes enter { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes float-a { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-10px) rotate(var(--r,0deg)); } }
+@keyframes ecg { 0% { stroke-dashoffset: 600; } 100% { stroke-dashoffset: 0; } }
+@keyframes blob { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(18px,-14px) scale(1.08); } }
+.float-a { animation: float-a 6s ease-in-out infinite; }
+.float-b { animation: float-a 7.5s ease-in-out -2s infinite; }
+.float-c { animation: float-a 9s ease-in-out -4s infinite; }
+.ecg-line { stroke-dasharray: 600; animation: ecg 2.6s cubic-bezier(.4,0,.2,1) .3s both; }
+.blob { animation: blob 14s ease-in-out infinite; }
+
+/* Landing nav goes frosted once the page scrolls */
+.nav-solid { background: rgb(var(--canvas) / .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgb(var(--line)); }
+
+/* Soft section backdrops */
+.mesh-light {
+  background:
+    radial-gradient(60% 50% at 85% 0%, rgb(var(--brand) / .14), transparent 65%),
+    radial-gradient(45% 45% at 5% 20%, rgb(var(--accent) / .12), transparent 65%);
+}
+.grid-fade {
+  background-image: linear-gradient(rgb(var(--line) / .55) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--line) / .55) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
+}
+
+/* Warm alternating section + dark navy band */
+.section-sand { background: rgb(var(--sand)); }
+.band { position: relative; isolation: isolate; color: #fff; background: rgb(var(--band)); overflow: hidden; }
+.band::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(45% 60% at 85% 0%, rgb(var(--brand) / .35), transparent 65%),
+    radial-gradient(40% 55% at 5% 100%, rgb(var(--accent) / .22), transparent 65%),
+    radial-gradient(rgb(255 255 255 / .09) 1px, transparent 1px);
+  background-size: auto, auto, 24px 24px; }
+.glass-dark { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); backdrop-filter: blur(6px); }
+.dark .band { border-block: 1px solid rgb(var(--line)); }
+
+/* Horizontal snap carousel (edX-style) */
+.snap-track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-behavior: smooth; padding: .25rem .25rem 1rem; }
+.snap-track::-webkit-scrollbar { display: none; }
+.snap-track > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+/* Rotating starburst + diamond decorations */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 22s linear infinite; }
+
+/* Confetti pieces (see components/Confetti.jsx) */
+.confetti-piece { position: fixed; top: 0; width: 8px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 60;
+  animation: confetti var(--dur,2.8s) cubic-bezier(.2,.7,.4,1) var(--delay,0s) forwards; }
+
+/* Recharts: let tooltips and axes follow the theme */
+.recharts-cartesian-axis-tick-value { fill: rgb(var(--faint)); font-size: 11px; }
+.recharts-cartesian-grid line { stroke: rgb(var(--line)); }
+.recharts-tooltip-cursor { fill: rgb(var(--sunk) / .6); }
+
+
+/* ==================================================================
+   Unified theme bridge
+   ------------------------------------------------------------------
+   The original results-portal screens were written with Tailwind's
+   default palette (slate / blue / green ...). Inside the app scope
+   those colour variables are re-pointed at the shared design tokens,
+   so every screen follows ONE theme, in light and dark, without
+   rewriting each page.
+   ================================================================== */
+.quiz-app {
+  --color-slate-50: rgb(var(--sunk));
+  --color-slate-100: rgb(var(--sunk));
+  --color-slate-200: rgb(var(--line));
+  --color-slate-300: rgb(var(--line));
+  --color-slate-400: rgb(var(--faint));
+  --color-slate-500: rgb(var(--muted));
+  --color-slate-600: rgb(var(--muted));
+  --color-slate-700: rgb(var(--ink));
+  --color-slate-800: rgb(var(--ink));
+  --color-slate-900: rgb(var(--ink));
+
+  --color-blue-50: rgb(var(--brand-soft));
+  --color-blue-100: rgb(var(--brand-soft));
+  --color-blue-200: rgb(var(--brand-soft));
+  --color-blue-500: rgb(var(--brand));
+  --color-blue-600: rgb(var(--brand));
+  --color-blue-700: rgb(var(--brand));
+  --color-blue-800: rgb(var(--brand-strong));
+  --color-blue-900: rgb(var(--brand-strong));
+  --color-blue-950: rgb(var(--brand-strong));
+
+  --color-green-50: rgb(var(--good-soft));
+  --color-green-100: rgb(var(--good-soft));
+  --color-green-200: rgb(var(--good-soft));
+  --color-green-500: rgb(var(--good));
+  --color-green-600: rgb(var(--good));
+  --color-green-700: rgb(var(--good));
+  --color-green-800: rgb(var(--good));
+
+  --color-red-50: rgb(var(--bad-soft));
+  --color-red-100: rgb(var(--bad-soft));
+  --color-red-200: rgb(var(--bad-soft));
+  --color-red-500: rgb(var(--bad));
+  --color-red-600: rgb(var(--bad));
+  --color-red-700: rgb(var(--bad));
+
+  --color-yellow-50: rgb(var(--gold-soft));
+  --color-yellow-100: rgb(var(--gold-soft));
+  --color-yellow-200: rgb(var(--gold-soft));
+  --color-yellow-500: rgb(var(--gold));
+  --color-yellow-600: rgb(var(--gold));
+  --color-yellow-700: rgb(var(--gold));
+  --color-yellow-800: rgb(var(--gold));
+
+  --color-amber-100: rgb(var(--gold-soft));
+  --color-amber-600: rgb(var(--gold));
+  --color-amber-700: rgb(var(--gold));
+  --color-purple-600: rgb(var(--violet));
+  --color-purple-700: rgb(var(--violet));
+  --color-indigo-600: rgb(var(--info));
+  --color-indigo-700: rgb(var(--info));
+}
+
+/* White surfaces become the theme's raised surface (unlayered, so it wins) */
+.quiz-app .bg-white { background-color: rgb(var(--raised)); }
+.quiz-app .bg-white\/80, .quiz-app .bg-white\/90 { background-color: rgb(var(--raised) / .9); }
+
+/* Text on a solid brand fill uses the theme's on-brand colour
+   (white in light mode, dark in dark mode) for contrast */
+.quiz-app [class*="bg-blue-6"][class*="text-white"],
+.quiz-app [class*="bg-blue-7"][class*="text-white"],
+.quiz-app [class*="bg-blue-8"][class*="text-white"] { color: rgb(var(--brand-fg)); }
+
+/* Native controls on the results screens follow the theme */
+.quiz-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.quiz-app select,
+.quiz-app textarea { background-color: rgb(var(--surface)); color: rgb(var(--ink)); }
+.quiz-app input::placeholder, .quiz-app textarea::placeholder { color: rgb(var(--faint)); }
+
+/* Smooth page-to-page transition (applied by the shells, keyed by route) */
+@keyframes route-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.route-fade { animation: route-in .34s cubic-bezier(.22, 1, .36, 1) both; }
+
+
+/* Quiz pages keep their own width/padding; inside the admin shell the shell provides it */
+.admin-main .page { max-width: none; padding: 0; }
+.admin-main .page-narrow { max-width: 48rem; padding: 0; }
+
+/* ---------- Notes: rendered Markdown ---------- */
+.note-prose { color: rgb(var(--ink)); line-height: 1.75; font-size: 1rem; overflow-wrap: anywhere; }
+.note-prose > * + * { margin-top: 1rem; }
+.note-prose h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; margin-top: 2rem; }
+.note-prose h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; margin-top: 1.6rem; }
+.note-prose h4 { font-weight: 700; margin-top: 1.3rem; }
+.note-prose a { color: rgb(var(--brand-strong)); text-decoration: underline; text-underline-offset: 3px; }
+.note-prose ul { list-style: disc; padding-left: 1.4rem; }
+.note-prose ol { list-style: decimal; padding-left: 1.4rem; }
+.note-prose li + li { margin-top: .3rem; }
+.note-prose blockquote { border-left: 3px solid rgb(var(--brand)); background: rgb(var(--brand-soft) / .55); padding: .7rem 1rem; border-radius: 0 .75rem .75rem 0; color: rgb(var(--muted)); }
+.note-prose code { background: rgb(var(--sunk)); padding: .1rem .35rem; border-radius: .4rem; font-family: var(--font-mono); font-size: .88em; }
+.note-prose pre { background: rgb(var(--sunk)); border: 1px solid rgb(var(--line)); padding: 1rem; border-radius: .9rem; overflow-x: auto; }
+.note-prose pre code { background: none; padding: 0; }
+.note-prose img { max-width: 100%; height: auto; border-radius: .9rem; border: 1px solid rgb(var(--line)); margin: .25rem 0; }
+.note-prose hr { border: 0; border-top: 1px solid rgb(var(--line)); margin: 1.8rem 0; }

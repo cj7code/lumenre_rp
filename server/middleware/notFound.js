@@ -12,6 +12,7 @@ const notFound = (req, res, next) => {
         `Route not found - ${req.originalUrl}`
     );
 
+    error.statusCode = 404;
     res.status(404);
 
     next(error);

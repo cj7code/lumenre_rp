@@ -12,9 +12,13 @@ export const AdminAuthContext = createContext();
 
 export const AdminAuthProvider = ({ children }) => {
 
-  const [admin, setAdmin] = useState(
-    JSON.parse(localStorage.getItem("admin")) || null
-  );
+  const [admin, setAdmin] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("admin")) || null;
+    } catch {
+      return null;
+    }
+  });
 
   const [adminToken, setAdminToken] = useState(
     localStorage.getItem("adminToken") || null
